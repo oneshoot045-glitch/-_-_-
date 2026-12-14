@@ -453,6 +453,7 @@ tr:hover td{background:var(--gold4);}
 .rct-ft-thanks{font-size:10.5px;letter-spacing:0}
 .rct.sa5{zoom:1.05}.rct.sa4{zoom:1.15}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -4995,6 +4996,105 @@ document.documentElement.setAttribute('data-theme', D.theme||'');
   if(app)   app.style.display   = 'none';
   // Also init role buttons
   try{ setRole('manager'); }catch(e){}
+})();
+</script>
+<script>
+(function() {
+  const SUPABASE_URL = 'https://dpccvjvhndlxrfkraffz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_nW2u4G9k8aiABnU2Vo18KA_f6hQNrfy';
+  const TABLE_NAME = 'تابسيرا';
+  const ROW_ID = 1; // هنحفظ بيانات السيستم كله في صف واحد رقم 1 عشان يتحدث دايماً
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let isPullingFromCloud = false;
+
+  // 1. دالة إرسال البيانات إلى Supabase
+  async function pushToSupabase(jsonString) {
+    if (isPullingFromCloud) return;
+    try {
+      const parsedData = JSON.parse(jsonString);
+      // نتحقق إنه كائن بيانات السيستم (فيه إعدادات أو عملاء أو منتجات)
+      if (parsedData && typeof parsedData === 'object' && ('empPw' in parsedData || 'shopSub' in parsedData || 'orders' in parsedData || 'loyaltySettings' in parsedData)) {
+        const { error } = await sb
+          .from(TABLE_NAME)
+          .upsert({ id: ROW_ID, ff: parsedData }, { onConflict: 'id' });
+        
+        if (error) console.error('خطأ في المزامنة مع السحابة:', error.message);
+        else console.log('✅ تم حفظ نسخة على Supabase بنجاح');
+      }
+    } catch (e) {
+      // تجاهل أي مفاتيح localStorage ليست JSON
+    }
+  }
+
+  // 2. مراقبة أي حفظ يحدث في localStorage وإرساله تلقائياً
+  const originalSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value) {
+    originalSetItem(key, value);
+    pushToSupabase(value);
+  };
+
+  // 3. سحب أحدث بيانات من Supabase عند فتح الصفحة
+  async function pullFromSupabase() {
+    try {
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select('ff')
+        .eq('id', ROW_ID)
+        .maybeSingle();
+
+      if (error) {
+        console.error('خطأ في جلب البيانات من السحابة:', error.message);
+        return;
+      }
+
+      // لو في بيانات محفوظة على السحابة
+      if (data && data.ff && Object.keys(data.ff).length > 0) {
+        const cloudJson = JSON.stringify(data.ff);
+        // نبحث عن المفتاح المستخدم في المتصفح
+        let targetKey = null;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          const v = localStorage.getItem(k);
+          if (v && (v.includes('empPw') || v.includes('shopSub') || v.includes('loyaltySettings'))) {
+            targetKey = k;
+            break;
+          }
+        }
+
+        // لو لقينا المفتاح والبيانات السحابية أحدث أو مختلفة
+        if (targetKey) {
+          const localJson = localStorage.getItem(targetKey);
+          if (localJson !== cloudJson) {
+            isPullingFromCloud = true;
+            originalSetItem(targetKey, cloudJson);
+            isPullingFromCloud = false;
+            // إعادة تحميل الصفحة مرة واحدة لعرض البيانات الجديدة من السحابة
+            if (!sessionStorage.getItem('sb_synced_once')) {
+              sessionStorage.setItem('sb_synced_once', '1');
+              location.reload();
+            }
+          }
+        }
+      } else {
+        // لو السحابة لسه فاضية (أول مرة)، ارفع البيانات الحالية الموجودة على الجهاز للسحابة
+        for (let i = 0; i < localStorage.length; i++) {
+          const v = localStorage.getItem(localStorage.key(i));
+          if (v && (v.includes('empPw') || v.includes('shopSub') || v.includes('loyaltySettings'))) {
+            pushToSupabase(v);
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      console.error('فشل الاتصال بـ Supabase:', err);
+    }
+  }
+
+  // تشغيل الجلب بعد تحميل الصفحة بنصف ثانية
+  window.addEventListener('load', () => {
+    setTimeout(pullFromSupabase, 500);
+  });
 })();
 </script>
 </body>
