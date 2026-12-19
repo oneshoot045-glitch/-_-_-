@@ -456,6 +456,39 @@ tr:hover td{background:var(--gold4);}
 .lbl-n{font-size:7.5pt;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .lbl-bc{max-width:100%;height:auto}
 .lbl-p{font-size:9pt;font-weight:900;line-height:1.1}
+
+/* ===== إيصال: تصميم واضح (شعار يمين، أرقام عريضة، أصناف في مستطيلات) ===== */
+.rct{font-weight:600;color:#000;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rct-hd.rct-hrow{display:flex;align-items:center;gap:8px;text-align:center;padding-bottom:5px;margin-bottom:5px}
+.rct-hd.rct-hrow::after{display:none}
+.rct-htxt{flex:1;min-width:0}
+.rct-hd.rct-hrow .rct-logo{width:92px;height:92px;margin:0;flex:none;border-radius:6px;object-fit:contain}
+.rct-hd.rct-hrow .rct-logo-ico{font-size:58px;margin:0;flex:none;line-height:1}
+.rct.s58 .rct-hd.rct-hrow .rct-logo{width:64px;height:64px}
+.rct-shop{font-size:17px;font-weight:900;line-height:1.25;color:#000}
+.rct-shop-sub{font-size:11px;font-weight:700;color:#000;margin-top:1px}
+.rct-wa{font-size:10.5px;font-weight:800;color:#000}
+.rct-inv-badge{display:block;text-align:center;border:2px solid #000;border-radius:5px;padding:3px 6px;font-size:13px;font-weight:900;margin:5px 0;letter-spacing:.3px}
+.rct-info{border:1.5px solid #000;border-radius:5px;padding:2px 6px;margin:5px 0}
+.rct-row{font-size:11.5px;padding:2px 0;border-bottom:1px solid #999;align-items:baseline}
+.rct-row:last-child{border-bottom:0}
+.rct-row .lbl{color:#000;font-weight:700}
+.rct-row .val{font-weight:900;color:#000}
+.rct-items-hd{display:flex;justify-content:space-between;border:1.5px solid #000;border-radius:5px 5px 0 0;padding:3px 6px;margin:7px 0 0;font-size:11px;font-weight:900;color:#000;border-bottom:1.5px solid #000}
+.rct-item{display:flex;flex-wrap:wrap;align-items:baseline;border:1.5px solid #000;border-top:0;padding:3px 6px;font-size:12px;margin:0}
+.rct-item:last-of-type{border-radius:0 0 5px 5px}
+.rct-item-name{flex:1 1 100%;font-size:12.5px;font-weight:900;color:#000;line-height:1.3}
+.rct-item-detail{flex:1;text-align:right;font-size:12px;font-weight:800;color:#000;padding:0;margin:0}
+.rct-item-total{text-align:left;font-size:14px;font-weight:900;color:#000;min-width:0}
+.rct-totals{margin-top:7px;border-top:0;padding-top:0}
+.rct-sub-row,.rct-disc-row{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#000;padding:2px 2px;border-bottom:1px solid #999}
+.rct-tot{border:2.5px solid #000;border-radius:5px;background:none;font-size:17px;font-weight:900;padding:5px 8px;margin-top:6px}
+.rct-balance{border:2px dashed #000;border-radius:5px;color:#000;font-size:12px;font-weight:900;padding:4px 6px}
+.rct-note,.rct-pts{font-size:11px;font-weight:700;color:#000;border:1px solid #000;border-radius:5px;padding:3px 6px}
+.rct-ft-thanks{font-size:13px;font-weight:900}
+.rct-by{font-size:9.5px;font-weight:700}
+.lbl-code{font-size:7pt;font-weight:700;letter-spacing:.6px;line-height:1.1;direction:ltr;font-family:monospace}
+.lbl-bc{max-width:none}
 </style>
 </head>
 <body>
@@ -1237,7 +1270,7 @@ tr:hover td{background:var(--gold4);}
 
 <!-- SETTINGS -->
 <div class="page" id="page-settings">
-<div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 8px">اختبار قارئ الباركود</h4><div style="font-size:.76rem;color:var(--text2);margin-bottom:8px">لو القارئ بيفتح أدوات المتصفح أو بيعمل حاجة غريبة: اضغط "ابدأ الاختبار" وامسح باركود، وهتشوف كل ضغطة مفتاح القارئ بيبعتها. اضغط "نسخ" وابعت لي النتيجة.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn bp" onclick="klStart()">ابدأ الاختبار</button><button class="btn bgh" onclick="klStop()">إيقاف</button><button class="btn bgh" onclick="klCopy()">نسخ النتيجة</button></div><div id="kl-st" style="font-size:.78rem;margin-bottom:6px">متوقف</div><pre id="kl-out" dir="ltr" style="font-size:.7rem;max-height:180px;overflow:auto;white-space:pre-wrap;background:rgba(0,0,0,.2);padding:8px;border-radius:6px;min-height:40px"></pre><label style="font-size:.78rem"><input type="checkbox" onchange="klDev(this)"> السماح بفتح أدوات المطور بـ F12 (غير مطلوب للاستخدام العادي)</label></div>
+<div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 8px">اختبار قارئ الباركود</h4><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn bp" onclick="klStart()">ابدأ الاختبار</button><button class="btn bgh" onclick="klStop()">إيقاف</button><button class="btn bgh" onclick="klCopy()">نسخ النتيجة</button></div><div id="kl-st" style="font-size:.78rem;margin-bottom:6px">متوقف</div><pre id="kl-out" dir="ltr" style="font-size:.7rem;max-height:180px;overflow:auto;white-space:pre-wrap;background:rgba(0,0,0,.2);padding:8px;border-radius:6px;min-height:40px"></pre><label style="font-size:.78rem"><input type="checkbox" onchange="klDev(this)"> السماح بفتح أدوات المطور بـ F12 (غير مطلوب للاستخدام العادي)</label></div>
 <div class="card" style="padding:14px;margin-bottom:12px"><h4 style="margin:0 0 8px">المزامنة بين الأجهزة</h4><div style="font-size:.76rem;color:var(--text2);margin-bottom:8px">تخلي نفس البيانات على الكمبيوتر والموبايل. محتاجة إنترنت وقاعدة Firebase مجانية. صور الأصناف (لحد 200KB للصورة) بتتزامن كمان.</div><div class="fl"><label>رابط قاعدة البيانات (Realtime Database URL)</label><input id="sy-url" dir="ltr" placeholder="https://xxxx-default-rtdb.firebaseio.com"></div><div class="fl"><label>مفتاح المحل (نفسه على كل الأجهزة، 24 حرف أو أكتر)</label><div style="display:flex;gap:6px"><input id="sy-key" dir="ltr" style="flex:1"><button class="btn bgh" onclick="syGenKey()">توليد</button></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn bp" onclick="syEnable()">حفظ وتشغيل</button><button class="btn bgh" onclick="syNowBtn()">مزامنة الآن</button><button class="btn bgh" onclick="syDisable()">إيقاف</button></div><div id="sy-status" style="font-size:.78rem"></div><details style="margin-top:8px"><summary style="cursor:pointer;font-size:.78rem">قواعد الأمان اللي تلصقها في Firebase</summary><pre dir="ltr" style="font-size:.7rem;white-space:pre-wrap;user-select:all">{
   "rules": {
     "shops": {
@@ -1435,7 +1468,7 @@ tr:hover td{background:var(--gold4);}
         <input type="hidden" id="p-img-data">
       </div>
     </div>
-    <div class="fg"><div class="fl"><label>الاسم *</label><input id="p-name" placeholder="اسم المنتج"></div><div class="fl"><label>الكود</label><input id="p-code" placeholder="P001"></div></div>
+    <div class="fg"><div class="fl"><label>الاسم *</label><input id="p-name" placeholder="اسم المنتج"></div><div class="fl"><label>الكود</label><input id="p-code" placeholder="P001"></div><div class="fl"><label>أكواد إضافية (اختياري) — افصل بينها بفاصلة</label><input id="p-codes" dir="ltr" placeholder="كود1, كود2"></div></div>
     <div class="fg"><div class="fl"><label>الفئة</label><select id="p-cat"><option>أدوات مدرسية</option><option>أدوات مكتبية</option><option>قرطاسية</option><option>حقائب</option><option>أخرى</option></select></div><div class="fl"><label>الوحدة</label><input id="p-unit" value="قطعة"></div></div>
     <div class="fg"><div class="fl"><label>سعر الشراء *</label><input type="number" id="p-buy" placeholder="0.00" min="0" step="0.01"></div><div class="fl"><label>سعر البيع *</label><input type="number" id="p-sell" placeholder="0.00" min="0" step="0.01"></div></div>
     <div class="fg"><div class="fl"><label>الكمية *</label><input type="number" id="p-qty" placeholder="0" min="0"></div><div class="fl"><label>الحد الأدنى للتنبيه</label><input type="number" id="p-min" value="5" min="0"></div></div>
@@ -1472,7 +1505,7 @@ tr:hover td{background:var(--gold4);}
         <input type="hidden" id="ep-img-data">
       </div>
     </div>
-    <div class="fg"><div class="fl"><label>الاسم *</label><input id="ep-name"></div><div class="fl"><label>الكود</label><input id="ep-code"></div></div>
+    <div class="fg"><div class="fl"><label>الاسم *</label><input id="ep-name"></div><div class="fl"><label>الكود</label><input id="ep-code"></div><div class="fl"><label>أكواد إضافية (اختياري) — افصل بينها بفاصلة</label><input id="ep-codes" dir="ltr" placeholder="كود1, كود2"></div></div>
     <div class="fg"><div class="fl"><label>الفئة</label><select id="ep-cat"><option>أدوات مدرسية</option><option>أدوات مكتبية</option><option>قرطاسية</option><option>حقائب</option><option>أخرى</option></select></div><div class="fl"><label>الوحدة</label><input id="ep-unit"></div></div>
     <div class="fg"><div class="fl"><label>سعر الشراء</label><input type="number" id="ep-buy" step="0.01"></div><div class="fl"><label>سعر البيع</label><input type="number" id="ep-sell" step="0.01"></div></div>
     <div class="fg"><div class="fl"><label>الكمية</label><input type="number" id="ep-qty" min="0"></div><div class="fl"><label>الحد الأدنى</label><input type="number" id="ep-min" min="0"></div></div>
@@ -1904,6 +1937,10 @@ function klStart(){KEYLOG.on=true;KEYLOG.rows=[];KEYLOG.t0=0;const o=document.ge
 function klStop(){KEYLOG.on=false;const b=document.getElementById('kl-st');if(b)b.textContent='متوقف';}
 function klCopy(){const t=KEYLOG.rows.join('\n');if(!t)return toast('مفيش نتيجة لسه');try{navigator.clipboard.writeText(t).then(()=>toast('تم النسخ'));}catch(e){toast('انسخ النص يدوياً');}}
 function klDev(el){localStorage.setItem('tabsera_devtools',el.checked?'1':'0');toast(el.checked?'أدوات المطور (F12) متاحة':'أدوات المطور (F12) محجوبة');}
+
+const parseCodes=s=>[...new Set(String(s||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(Boolean))];
+const allCodes=p=>[p.code,...(p.codes||[])].filter(Boolean);
+function codeOwner(c,exceptId){c=String(c).trim().toLowerCase();return D.products.find(x=>x.id!==exceptId&&[...allCodes(x),x.boxCode].filter(Boolean).some(v=>String(v).toLowerCase()===c))||null;}
 const KEY = 'tabsera_v4';
 let D = {
   pw:'1234', empPw:'0000', shopName:'مكتبة تبصرة', shopSub:'أدوات مدرسية · مكتبية · شحن',
@@ -2187,7 +2224,7 @@ function doSearch(q) {
   const el=$('gs-res');
   if(!q){el.innerHTML='<div class="gs-empty">ابدأ الكتابة...</div>';return;}
   let res=[];
-  D.products.filter(p=>p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)).slice(0,4)
+  D.products.filter(p=>p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)||(p.codes||[]).some(c=>String(c).toLowerCase().includes(q))).slice(0,4)
     .forEach(p=>res.push({i:'📦',t:p.name,s:p.category+' · '+p.qty+' '+esc(p.unit),v:fmt(p.sellPrice)+' ج',c:'var(--gold2)',fn:()=>{closeSearch();go('products',null);}}));
   D.customers.filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)).slice(0,3)
     .forEach(c=>{const b=custBal(c.id);res.push({i:'👤',t:c.name,s:c.phone||'—',v:fmt(Math.abs(b))+' ج',c:b>0?'var(--red)':'var(--green)',fn:()=>{closeSearch();showCustDetail(c.id);}});});
@@ -2420,11 +2457,12 @@ function addProd(){
   const name=gv('p-name');if(!name)return toast('أدخل الاسم');
   const sell=parseFloat($('p-sell').value);if(!sell||sell<=0)return toast('أدخل سعر البيع');
   if(['p-buy','p-qty','p-min','p-alt-factor','p-alt-price'].some(i=>parseFloat($(i).value)<0))return toast('❌ لا يمكن إدخال أرقام سالبة');
+  {const _all=[gv('p-code').trim(),...parseCodes(gv('p-codes')),gv('p-box-code').trim()].filter(Boolean);if(new Set(_all).size!==_all.length)return toast('❌ فيه كود مكرر جوه نفس الصنف');for(const c of _all){const o=codeOwner(c);if(o)return toast('❌ الكود '+c+' مستخدم في الصنف: '+o.name);}}
   {const _bc=gv('p-box-code').trim();if(_bc&&!(parseInt($('p-alt-factor').value)>0))return toast('❌ باركود العلبة محتاج عدد القطع في العلبة');if(_bc&&(_bc===gv('p-code').trim()||D.products.some(x=>x.code===_bc||x.boxCode===_bc)))return toast('❌ باركود العلبة مكرر مع كود صنف آخر');}
   D.products.push({id:genId(),name,code:gv('p-code'),category:gv('p-cat'),unit:gv('p-unit')||'قطعة',
     buyPrice:parseFloat($('p-buy').value)||0,sellPrice:sell,
     qty:parseFloat($('p-qty').value)||0,minQty:parseInt($('p-min').value)||5,
-    boxFactor:parseInt($('p-alt-factor').value)||0,boxPrice:parseFloat($('p-alt-price').value)||0,boxCode:gv('p-box-code').trim(),
+    boxFactor:parseInt($('p-alt-factor').value)||0,boxPrice:parseFloat($('p-alt-price').value)||0,boxCode:gv('p-box-code').trim(),codes:parseCodes(gv('p-codes')),
     altUnit:gv('p-alt-name')||'',
     sold:0,img:$('p-img-data').value||''});
   save();
@@ -2433,7 +2471,7 @@ function addProd(){
   if($('page-pos').classList.contains('active')) renderPos();
   popProdSels();
   log('إضافة منتج: '+name,'var(--green)');
-  ['p-name','p-code','p-buy','p-sell','p-qty','p-img-data','p-alt-name','p-alt-factor','p-alt-price','p-box-code'].forEach(id=>$(id).value='');
+  ['p-name','p-code','p-buy','p-sell','p-qty','p-img-data','p-alt-name','p-alt-factor','p-alt-price','p-box-code','p-codes'].forEach(id=>$(id).value='');
   $('p-min').value='5';$('p-img-preview').innerHTML='📷';$('p-img-preview').style.background='';
   closeM();toast('تم إضافة المنتج');
 }
@@ -2443,7 +2481,7 @@ function openEditProd(id){
   $('ep-cat').value=p.category;$('ep-unit').value=p.unit||'قطعة';
   $('ep-buy').value=p.buyPrice;$('ep-sell').value=p.sellPrice;
   $('ep-qty').value=p.qty;$('ep-min').value=p.minQty||5;$('ep-img-data').value=p.img||'';
-  $('ep-alt-name').value=p.altUnit||'';$('ep-alt-factor').value=p.boxFactor||'';$('ep-alt-price').value=p.boxPrice||'';$('ep-box-code').value=p.boxCode||'';
+  $('ep-alt-name').value=p.altUnit||'';$('ep-alt-factor').value=p.boxFactor||'';$('ep-alt-price').value=p.boxPrice||'';$('ep-box-code').value=p.boxCode||'';if($('ep-codes'))$('ep-codes').value=(p.codes||[]).join(', ');
   const prev=$('ep-img-preview');
   if(p.img)prev.innerHTML=`<img src="${p.img}" style="width:100%;height:100%;border-radius:7px;object-fit:cover">`;
   else prev.innerHTML='📷';
@@ -2457,6 +2495,7 @@ function saveEditProd(){
   p.name=name;p.code=gv('ep-code');p.category=gv('ep-cat');p.unit=gv('ep-unit')||'قطعة';
   p.buyPrice=parseFloat($('ep-buy').value)||0;p.sellPrice=parseFloat($('ep-sell').value)||0;
   p.qty=parseFloat($('ep-qty').value)||0;p.minQty=parseInt($('ep-min').value)||5;
+  {const _all=[gv('ep-code').trim(),...parseCodes(gv('ep-codes')),gv('ep-box-code').trim()].filter(Boolean);if(new Set(_all).size!==_all.length)return toast('❌ فيه كود مكرر جوه نفس الصنف');for(const c of _all){const o=codeOwner(c,p.id);if(o)return toast('❌ الكود '+c+' مستخدم في الصنف: '+o.name);}p.codes=parseCodes(gv('ep-codes'));}
   {const _bc=gv('ep-box-code').trim();if(_bc&&!(parseInt($('ep-alt-factor').value)>0))return toast('❌ باركود العلبة محتاج عدد القطع في العلبة');if(_bc&&(_bc===(p.code||'')||D.products.some(x=>x.id!==p.id&&(x.code===_bc||x.boxCode===_bc))))return toast('❌ باركود العلبة مكرر مع كود صنف آخر');p.boxCode=_bc;}
   p.boxFactor=parseInt($('ep-alt-factor').value)||0;p.boxPrice=parseFloat($('ep-alt-price').value)||0;
   p.altUnit=gv('ep-alt-name')||'';
@@ -2472,7 +2511,7 @@ function delProd(id){
 function renderProds(){
   const q=(gv('pf-s')||'').toLowerCase(),fc=gv('pf-c'),fs=gv('pf-st');
   const list=D.products.filter(p=>{
-    const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q);
+    const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)||(p.codes||[]).some(c=>String(c).toLowerCase().includes(q));
     if(fc&&p.category!==fc)return false;
     if(fs==='low')return m&&p.qty>0&&p.qty<=p.minQty;
     if(fs==='out')return m&&p.qty<=0;
@@ -2719,7 +2758,7 @@ function renderPos(){
       });
     });
   }
-  const prods=D.products.filter(p=>(!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q))&&(!fc||p.category===fc));
+  const prods=D.products.filter(p=>(!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)||(p.codes||[]).some(c=>String(c).toLowerCase().includes(q)))&&(!fc||p.category===fc));
   const prodCnt=$('pos-prod-count');if(prodCnt)prodCnt.textContent=prods.length+' منتج';
   $('pos-prods').innerHTML=prods.length?prods.map(p=>{
     const cls='pb'+(p.qty<=0?' out':p.qty<=p.minQty?' low':'');
@@ -3304,7 +3343,7 @@ function printBarcodesFiltered(){
   const q=(gv('pf-s')||'').toLowerCase();
   const fc=gv('pf-c');
   const filtered=D.products.filter(p=>{
-    const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q);
+    const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)||(p.codes||[]).some(c=>String(c).toLowerCase().includes(q));
     return fc?m&&p.category===fc:m;
   });
   if(!filtered.length)return toast('لا توجد منتجات مطابقة');
@@ -3338,7 +3377,7 @@ function renderInventory(){
   
   // Filter & sort
   let list=D.products.filter(p=>{
-    const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q);
+    const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)||(p.codes||[]).some(c=>String(c).toLowerCase().includes(q));
     if(filter==='low')return m&&p.qty>0&&p.qty<=p.minQty;
     if(filter==='out')return m&&p.qty<=0;
     if(filter==='ok')return m&&p.qty>p.minQty;
@@ -3480,15 +3519,15 @@ function rcptHtml(s){
   const otherDisc=Math.max(0,(s.discount||0)-(s.redeemVal||0));
   const wa=(!sh&&R.waOn&&R.wa)?`<div class="rct-wa">واتساب: ${esc(R.wa)}</div>`:'';
   return `<div class="rct s${R.size}">
-    <div class="rct-hd">
+    <div class="rct-hd rct-hrow">
       ${logoHtml}
-      <div class="rct-shop">${esc(D.shopName)}</div>
+      <div class="rct-htxt"><div class="rct-shop">${esc(D.shopName)}</div>
       ${(!sh&&R.sub&&D.shopSub)?`<div class="rct-shop-sub">${esc(D.shopSub)}</div>`:''}
       ${D.shopPhone?`<div class="rct-shop-sub">${esc(D.shopPhone)}</div>`:''}
       ${(!sh&&R.addr&&D.shopAddr)?`<div class="rct-shop-sub">${esc(D.shopAddr)}</div>`:''}
-      ${wa}
-      <div class="rct-inv-badge"># ${esc(s.invNum)}</div>
+      ${wa}</div>
     </div>
+    <div class="rct-inv-badge">فاتورة رقم # ${esc(s.invNum)}</div>
     <div class="rct-info">
       <div class="rct-row"><span class="lbl">التاريخ</span><span class="val">${dateAr}${timeAr?' · '+timeAr:''}</span></div>
       <div class="rct-row"><span class="lbl">طريقة الدفع</span><span class="val">${payTxt}</span></div>
@@ -3498,7 +3537,7 @@ function rcptHtml(s){
     <div class="rct-items-hd"><span>الصنف</span><span>الكمية × السعر</span><span>الإجمالي</span></div>
     ${s.items.map(i=>`<div class="rct-item">
       <span class="rct-item-name">${esc(i.name)}${i.isService?' ◈':''}${!i.isService&&i.factor&&i.factor>1?' ('+esc(i.unit)+')':''}</span>
-      <span class="rct-item-detail">${i.qty}×${fmt(i.customPrice||i.price)}</span>
+      <span class="rct-item-detail">${fmt(i.qty)} × ${fmt(i.customPrice||i.price)}</span>
       <span class="rct-item-total">${fmt(i.total)} ج</span>
     </div>`).join('')}
     <div class="rct-totals">
@@ -4537,7 +4576,7 @@ function puDiscard(){try{localStorage.removeItem(puKey_);}catch(e){}$('pu-draft'
 function puSupChange(u){const n=gv('pu-sup').trim(),h=$('pu-sup-hint');if(!h)return;const s=D.suppliers.find(x=>x.name.trim()===n);
   h.innerHTML=!n?'':s?(supBal(s)>0?'المستحق له حالياً: <b style="color:var(--red)">'+fmt(supBal(s))+' ج</b>':supBal(s)<0?'رصيدك عنده: <b style="color:var(--green)">'+fmt(-supBal(s))+' ج</b>':'✓ مورد مسجّل'):'🆕 مورد جديد — سيُضاف عند الحفظ';if(u)puDraft();}
 function puFind(txt){const q=txt.trim().toLowerCase();if(!q)return null;
-  let p=D.products.find(x=>(x.code||'').toLowerCase()===q);if(p)return{p,by:'code'};
+  let p=D.products.find(x=>allCodes(x).some(c=>String(c).toLowerCase()===q));if(p)return{p,by:'code'};
   p=D.products.find(x=>x.boxCode&&String(x.boxCode).toLowerCase()===q);if(p)return{p,by:'box'};
   p=D.products.find(x=>x.name.trim().toLowerCase()===q);if(p)return{p,by:'name'};
   const c=D.products.filter(x=>x.name.toLowerCase().includes(q)||((x.code||'').toLowerCase().startsWith(q)));
@@ -4547,7 +4586,7 @@ function puInfo(r){const p=r.pid&&D.products.find(x=>x.id===r.pid);let s='';
   else if(r.isNew)s='<b style="color:var(--sky)">🆕 صنف جديد'+(r.code?' (كود '+esc(r.code)+')':'')+' — حدد سعر البيع</b>';return s;}
 function puRender(){const tb=$('pu-rows');
   tb.innerHTML=PU.rows.map((r,i)=>'<tr><td style="color:var(--text2);padding-top:11px">'+(i+1)+'</td>'
-   +'<td><input class="pu-in" data-i="'+i+'" data-f="name" autocomplete="off" value="'+esc(r.name)+'" placeholder="'+(r.code?'كود جديد '+esc(r.code)+' — اكتب اسم الصنف':'اكتب اسم / كود أو امسح الباركود')+'" oninput="puIn(this,event);puSug(this)" onblur="puBlur(this)" onkeydown="puKey(event,this)"><div class="pu-sub" id="pu-i'+i+'"></div><select class="pu-in" id="pu-u'+i+'" data-i="'+i+'" onchange="puUk(this)" style="display:none;margin-top:3px;width:auto"></select></td>'
+   +'<td><input class="pu-in" data-i="'+i+'" data-f="name" autocomplete="off" value="'+esc(r.name)+'" placeholder="'+(r.code?'كود جديد '+esc(r.code)+' — اكتب اسم الصنف':'اكتب اسم / كود أو امسح الباركود')+'" oninput="puIn(this,event);puSug(this)" onblur="puBlur(this)" onkeydown="puKey(event,this)"><div class="pu-sub" id="pu-i'+i+'"></div><select class="pu-in" id="pu-u'+i+'" data-i="'+i+'" onchange="puUk(this)" style="display:none;margin-top:3px;width:auto"></select><button type="button" class="btn bgh" id="pu-c'+i+'" onclick="puAddCode('+i+')" style="display:none;margin:3px 4px 0 0;padding:3px 9px;font-size:.72rem">+ كود</button></td>'
    +'<td id="pu-s'+i+'" style="padding-top:11px;font-size:.78rem"></td>'
    +['qty','price','sell'].map(f=>'<td><input class="pu-in" type="number" step="any" min="0" inputmode="decimal" data-i="'+i+'" data-f="'+f+'" value="'+(r[f]===''?'':r[f])+'" onfocus="this.select()" oninput="puIn(this,event)" onkeydown="puKey(event,this)"></td>').join('')
    +'<td id="pu-m'+i+'" style="padding-top:11px;font-size:.76rem"></td><td id="pu-t'+i+'" style="padding-top:11px;font-weight:700;color:var(--gold2)"></td>'
@@ -4628,9 +4667,16 @@ function puPick(k){
 window.addEventListener('scroll',puSugHide,true);
 
 function puFac(r){const p=r.pid&&D.products.find(x=>x.id===r.pid);return(r.uk==='alt'&&p&&p.boxFactor>0)?p.boxFactor:1;}
-function puUnitUi(i,r,p){const s=$('pu-u'+i);if(!s)return;
+function puUnitUi(i,r,p){const cb=$('pu-c'+i);if(cb)cb.style.display=(p||r.isNew)?'':'none';const s=$('pu-u'+i);if(!s)return;
   if(p&&p.boxFactor>0){if(s.dataset.sig!==p.id){s.innerHTML='<option value="base">'+esc(p.unit||'قطعة')+'</option><option value="alt">'+esc(p.altUnit||'علبة')+' ('+p.boxFactor+')</option>';s.dataset.sig=p.id;}s.value=r.uk||'base';s.style.display='';}
   else{s.style.display='none';s.dataset.sig='';if(r.uk!=='base')r.uk='base';}}
+function puAddCode(i){
+  const r=PU.rows[i];if(!r)return;const p=r.pid&&D.products.find(x=>x.id===r.pid);
+  const c=(prompt(p?'امسح أو اكتب كود إضافي للصنف "'+p.name+'"':'امسح أو اكتب كود الصنف الجديد','')||'').trim();if(!c)return;
+  const o=codeOwner(c,p&&p.id);if(o)return toast('❌ الكود ده مستخدم في الصنف: '+o.name);
+  if(p){if(!allCodes(p).includes(c)){p.codes=[...(p.codes||[]),c];save();}toast('✅ اتضاف الكود للصنف: '+c);}
+  else{r.code=c;r.isNew=true;puDraft();toast('✅ كود الصنف الجديد: '+c);}
+}
 function puUk(el){const i=+el.dataset.i,r=PU.rows[i],p=r&&r.pid&&D.products.find(x=>x.id===r.pid);if(!p)return;
   const of=puFac(r);r.uk=el.value;const nf=puFac(r),cur=parseFloat(r.price)||0;
   const np=cur>0?r2(cur*nf/of):(p.buyPrice>0?r2(p.buyPrice*nf):'');
@@ -4916,21 +4962,33 @@ function lbProducts(){const c=($('lb-cat')||{}).value||'',all=LB.pids?D.products
   if($('lb-box')&&$('lb-box').checked)return all.filter(p=>p.boxCode&&p.boxFactor>0&&(!c||p.category===c)).map(p=>({...p,name:p.name+' — '+(p.altUnit||'علبة'),code:p.boxCode,sellPrice:p.boxPrice||p.sellPrice*p.boxFactor,qty:Math.floor((p.qty||0)/p.boxFactor)}));
   return all.filter(p=>p.code&&(!c||p.category===c));}
 function genCodes(){let n=Math.max(200000,...D.products.map(p=>parseInt(p.code)||0)),c=0;D.products.forEach(p=>{if(!p.code){p.code=String(++n);c++;}});save();toast('تم توليد '+c+' كود');openLabels(LB.pids);}
-function lbLabel(p,sz,nm,pr){const s=LBL_SIZES[sz];return '<div class="lbl" style="'+(s[0]?'width:'+s[0]+'mm;height:'+s[1]+'mm':'')+'">'+(nm?'<div class="lbl-n">'+esc(p.name)+'</div>':'')+'<svg class="lbl-bc" data-c="'+esc(p.code)+'"></svg>'+(pr?'<div class="lbl-p">'+fmt(p.sellPrice)+' ج</div>':'')+'</div>';}
-function lbDraw(root,hh){root.querySelectorAll('.lbl-bc').forEach(s=>{try{JsBarcode(s,s.dataset.c,{format:'CODE128',height:hh,width:1.5,fontSize:11,margin:4,displayValue:true});}catch(e){s.outerHTML='<div style="color:#c00;font-size:9px">كود غير صالح: '+s.dataset.c+'</div>';}});}
+function lbLabel(p,sz,nm,pr){const s=LBL_SIZES[sz];return '<div class="lbl" style="'+(s[0]?'width:'+s[0]+'mm;height:'+s[1]+'mm':'')+'">'+(nm?'<div class="lbl-n">'+esc(p.name)+'</div>':'')+'<svg class="lbl-bc" data-c="'+esc(p.code)+'"></svg><div class="lbl-code">'+esc(p.code)+'</div>'+(pr?'<div class="lbl-p">'+fmt(p.sellPrice)+' ج</div>':'')+'</div>';}
+const eanOk=c=>/^\d{13}$/.test(c)&&((10-([...c.slice(0,12)].reduce((s,d,i)=>s+(+d)*(i%2?3:1),0)%10))%10)===+c[12];
+function lbDraw(root,s,dpi){
+  const dot=25.4/dpi,inner=(s[0]||44)-3,barMM=s[0]?Math.max(7,s[1]-17):12;
+  root.querySelectorAll('.lbl-bc').forEach(sv=>{const code=sv.dataset.c;
+    try{JsBarcode(sv,code,{format:eanOk(code)?'EAN13':'CODE128',width:1,height:100,margin:0,displayValue:false});
+      const W=parseFloat(sv.getAttribute('width')),H=parseFloat(sv.getAttribute('height')),quiet=10;
+      let m=Math.max(2,Math.round(0.34/dot))*dot;while((W+2*quiet)*m>inner&&m>2*dot+1e-9)m-=dot;
+      sv.setAttribute('viewBox','0 0 '+W+' '+H);sv.setAttribute('preserveAspectRatio','none');sv.setAttribute('shape-rendering','crispEdges');
+      sv.removeAttribute('width');sv.removeAttribute('height');
+      sv.style.cssText='display:block;max-width:none;width:'+(W*m).toFixed(3)+'mm;height:'+barMM+'mm;margin:0 '+(quiet*m).toFixed(3)+'mm';
+      sv.dataset.fit=(W+2*quiet)*m<=inner+0.01?'1':'0';}
+    catch(e){sv.outerHTML='<div style="color:#c00;font-size:9px">كود غير صالح: '+sv.dataset.c+'</div>';}});}
 function lbPreview(){
   const el=$('lb-prev');if(!el)return;const ps=lbProducts(),sz=gv('lb-size'),s=LBL_SIZES[sz]||LBL_SIZES['50x30'],bad=ps.filter(p=>!lbOk(p.code)).length,inf=$('lb-info');
   if(inf)inf.textContent=ps.length+' صنف بكود'+(bad?' — '+bad+' كودهم فيه حروف غير مدعومة للباركود':'');
   if(!ps.length){el.textContent='لا توجد أصناف بأكواد';return;}
   const p=ps.find(x=>lbOk(x.code))||ps[0];
   el.innerHTML='<div style="display:inline-block;background:#fff;outline:1px dashed #999">'+lbLabel(p,sz==='a4'?'40x30':sz,$('lb-name').checked,$('lb-price').checked)+'</div>';
-  lbDraw(el,lbBar(s[0]?s:LBL_SIZES['40x30']));}
+  lbDraw(el,s[0]?s:LBL_SIZES['40x30'],+gv('lb-dpi')||203);}
 function openLabels(pids){
   LB.pids=Array.isArray(pids)?pids:null;const pf=lbPref(),base=LB.pids?D.products.filter(p=>LB.pids.includes(p.id)):D.products;
   const cats=[...new Set(base.map(p=>p.category).filter(Boolean))],nocode=base.filter(p=>!p.code).length;
   const opt=Object.keys(LBL_SIZES).map(k=>'<option value="'+k+'"'+((pf.size||'50x30')===k?' selected':'')+'>'+LBL_SIZES[k][2]+'</option>').join('');
   showDoc('طباعة الباركود','<div style="display:flex;flex-direction:column;gap:10px;max-width:440px"><div style="font-size:12px;color:#555">باركود عادي (Code 128) يقراه أي قارئ باركود. اختار مقاس الملصق المطابق للرول في ماكينة الطباعة.</div>'
    +'<label>مقاس الملصق<br><select id="lb-size" onchange="lbPreview()" style="width:100%">'+opt+'</select></label>'
+   +'<label>دقة الطابعة (مكتوبة على الماكينة أو في مواصفاتها)<br><select id="lb-dpi" onchange="lbPreview()" style="width:100%">'+[[203,'203 dpi — الأشهر في ماكينات الملصقات'],[300,'300 dpi'],[600,'600 dpi — طابعة ليزر عادية']].map(x=>'<option value="'+x[0]+'"'+((pf.dpi||203)==x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'
    +(cats.length?'<label>الفئة<br><select id="lb-cat" onchange="lbPreview()" style="width:100%"><option value="">كل الأصناف</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></label>':'<input type="hidden" id="lb-cat" value="">')
    +'<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label>عدد النسخ <input type="number" id="lb-n" value="1" min="1" max="99" style="width:70px"></label><label><input type="checkbox" id="lb-stock"> عدد الملصقات = الكمية في المخزون</label></div>'
    +'<div style="display:flex;gap:14px"><label><input type="checkbox" id="lb-name" checked onchange="lbPreview()"> الاسم</label><label><input type="checkbox" id="lb-price" checked onchange="lbPreview()"> السعر</label></div>'
@@ -4949,17 +5007,17 @@ function printLabels(test){
   if(test)list=ps.slice(0,1);else ps.forEach(p=>{const c=byStock?Math.max(0,Math.floor(p.qty)):n;for(let i=0;i<c;i++)list.push(p);});
   if(!list.length)return toast('لا توجد ملصقات للطباعة');
   if(list.length>500&&!confirm('هتطبع '+list.length+' ملصق. تكمل؟'))return;
-  localStorage.setItem('tabsera_lbl',JSON.stringify({size:sz}));
+  localStorage.setItem('tabsera_lbl',JSON.stringify({size:sz,dpi:+gv('lb-dpi')||203}));
   const pa=$('print-area'),a4=!s[0];
   pa.innerHTML='<i class="sign-by" style="display:none"></i>'+(a4?'<div class="lbl-sheet">':'')+list.map(p=>lbLabel(p,sz,nm,pr)).join('')+(a4?'</div>':'');
-  lbDraw(pa,lbBar(s));
+  const dpi=+gv('lb-dpi')||203;lbDraw(pa,s,dpi);const tight=pa.querySelectorAll('.lbl-bc[data-fit="0"]').length;if(tight)toast('⚠️ '+tight+' ملصق الكود فيه طويل على المقاس ده — الأفضل مقاس أكبر لو القارئ مش بيقراه');
   const st=document.createElement('style');st.id='lbl-page';
   st.textContent=a4?'@page{size:A4;margin:6mm}.lbl-sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}.lbl-sheet .lbl{height:27mm;border:1px dashed #bbb}':'@page{size:'+s[0]+'mm '+s[1]+'mm;margin:0}.lbl{page-break-after:always;break-after:page}.lbl:last-child{page-break-after:auto;break-after:auto}';
   document.head.appendChild(st);
   setTimeout(()=>{window.print();setTimeout(()=>{pa.innerHTML='';st.remove();},600);},300);}
 /* قارئ الباركود: يشتغل حتى لو مفيش خانة بحث مفتوحة في شاشة البيع */
 function scanBeep(ok){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?1400:300;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();c.close();},ok?90:260);}catch(e){}}
-function scanFind(v){v=String(v).trim().toLowerCase();let p=D.products.find(x=>String(x.code||'').toLowerCase()===v);if(p)return{p,u:'unit'};
+function scanFind(v){v=String(v).trim().toLowerCase();let p=D.products.find(x=>allCodes(x).some(c=>String(c).toLowerCase()===v));if(p)return{p,u:'unit'};
   p=D.products.find(x=>x.boxCode&&String(x.boxCode).toLowerCase()===v);if(p)return p.boxFactor>0?{p,u:'alt'}:{p,u:'nofactor'};return null;}
 function scanCode(code){
   const f=scanFind(code);if(!f){scanBeep(false);toast('الكود '+code+' غير مسجل');return;}
