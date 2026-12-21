@@ -490,6 +490,7 @@ tr:hover td{background:var(--gold4);}
 .lbl-code{font-size:7pt;font-weight:700;letter-spacing:.6px;line-height:1.1;direction:ltr;font-family:monospace}
 .lbl-bc{max-width:none}
 @media print{.rct{break-inside:avoid;page-break-inside:avoid}.rct-item{break-inside:avoid;page-break-inside:avoid}}
+
 </style>
 </head>
 <body>
@@ -782,7 +783,7 @@ tr:hover td{background:var(--gold4);}
           <button class="pt-b sel" id="pt-cash" onclick="selPay('cash')">💵 كاش</button>
           <button class="pt-b" id="pt-voda" onclick="selPay('vodafone')">فودافون</button>
           <button class="pt-b" id="pt-inst" onclick="selPay('instapay')">💳 إنستا</button>
-          <button class="pt-b" id="pt-cred" onclick="selPay('credit')">📋 آجل</button>
+          <button class="pt-b" id="pt-cred" onclick="selPay('credit')">📋 آجل / من الرصيد</button>
         </div>
         <!-- MIXED PAYMENT -->
         <div id="mixed-pay-wrap" style="display:none;background:var(--card2);border-radius:9px;padding:9px;border:1px solid var(--border);margin-top:5px">
@@ -808,7 +809,7 @@ tr:hover td{background:var(--gold4);}
           <div class="fl">
             <label style="font-size:.67rem;display:flex;justify-content:space-between">
               <span>العميل (للآجل)</span>
-              <span id="pos-cust-bal" style="color:var(--red);font-weight:700"></span>
+              <span style="display:flex;gap:6px;align-items:center"><span id="pos-cust-bal" style="color:var(--red);font-weight:700"></span><button type="button" class="btn bgh" id="pos-cust-dep" onclick="posDeposit()" style="display:none;padding:2px 8px;font-size:.68rem">+ إضافة رصيد</button></span>
             </label>
             <!-- Search input -->
             <div style="position:relative;margin-bottom:5px">
@@ -2103,7 +2104,7 @@ function log(text, color) {
 function custBal(cid) {
   // Total debt from credit sales
   const d = D.sales.filter(s => s.payType==='credit' && s.custId===cid)
-    .reduce((s,x) => s+x.total-(x.depositPaid||0), 0);
+    .reduce((s,x) => s+x.total+(x.svc||0)-(x.depositPaid||0), 0);
   // All deductions: payments + returns + loyalty redemptions
   const p = D.creditTx.filter(t => t.cid===cid)
     .reduce((s,t) => {
@@ -2421,6 +2422,7 @@ function applyBranding() {
     });
     const prev=$('settings-logo-preview');
     if(prev) prev.innerHTML=`<img src="${D.shopLogo}" style="width:100%;height:100%;border-radius:8px;object-fit:cover">`;
+    try{const ic=document.querySelector('link[rel*="icon"]');if(ic)ic.href=D.shopLogo;}catch(e){}
   } else {
     ['l-logo-img','l-logo-circle-img','sb-logo-img'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
     ['l-logo-ico','l-logo-circle-ico','sb-logo-ico'].forEach(id=>{const el=$(id);if(el)el.style.display='';});
@@ -2627,9 +2629,9 @@ function renderCusts(){
     return `<div style="display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--card);margin-bottom:6px;cursor:pointer;transition:.12s" onclick="showCustDetail('${c.id}')" onmouseover="this.style.borderColor='${col}44'" onmouseout="this.style.borderColor='var(--border)'">
       <div style="width:35px;height:35px;border-radius:9px;background:${col}18;color:${col};display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0">${esc(c.name.charAt(0))}</div>
       <div style="flex:1"><div style="font-weight:700;color:var(--white);font-size:.85rem">${esc(c.name)}</div><div style="font-size:.69rem;color:var(--text2)">${esc(c.phone||'—')} · ${txn} فاتورة آجل</div></div>
-      <div style="text-align:left"><div style="font-weight:900;color:${b>0?'var(--red)':'var(--green)'}">${fmt(Math.abs(b))} ج</div><div style="font-size:.65rem;color:var(--text2)">${b>0?'دين':'مسدد'}</div></div>
+      <div style="text-align:left"><div style="font-weight:900;color:${b>0?'var(--red)':'var(--green)'}">${fmt(Math.abs(b))} ج</div><div style="font-size:.65rem;color:var(--text2)">${b>0.009?'دين':b<-0.009?'رصيد مقدم':'مسدد'}</div></div>
       <div style="display:flex;gap:4px" onclick="event.stopPropagation()">
-        <button class="btn bgr bic" onclick="openPayM2('${c.id}')" title="سداد">💵</button>
+        <button class="btn bgr bic" onclick="openPayM2('${c.id}')" title="سداد">💵</button><button class="btn bgr bic" onclick="openPayM2('${c.id}',true)" title="إضافة رصيد مقدم (تحت الحساب)" style="width:auto;padding:0 9px">➕ رصيد</button>
         ${c.phone?`<button class="btn bpu bic" onclick="_cid='${c.id}';openWAModal()" title="واتساب">📱</button>`:''}
         <button class="btn bgh bic" onclick="openEditCust('${c.id}')" title="تعديل">تعديل</button>
       </div>
@@ -2641,7 +2643,7 @@ function showCustDetail(cid){
   const b=custBal(cid);
   const sales=D.sales.filter(s=>s.payType==='credit'&&s.custId===cid).sort((a,z)=>z.date.localeCompare(a.date));
   const pays=D.creditTx.filter(t=>t.cid===cid&&t.type==='payment').sort((a,z)=>z.date.localeCompare(a.date));
-  const td=sales.reduce((s,x)=>s+x.total,0),tp=pays.reduce((s,t)=>s+t.amount,0);
+  const td=sales.reduce((s,x)=>s+x.total+(x.svc||0),0),tp=pays.reduce((s,t)=>s+t.amount,0);
   const pct=td>0?Math.min(100,Math.round(tp/td*100)):100;
   $('cd-title').textContent='👤 '+c.name;
   $('wa-btn').style.display=c.phone?'inline-flex':'none';
@@ -2658,16 +2660,18 @@ function showCustDetail(cid){
   openM('m-custdetail');
 }
 function openPayM(){$('pay-cid').value=_cid;$('pay-amt').value='';$('pay-note').value='';closeM();openM('m-pay');}
-function openPayM2(cid){_cid=cid;$('pay-cid').value=cid;$('pay-amt').value='';$('pay-note').value='';openM('m-pay');}
+function posDeposit(){const cid=gv('pos-cust');if(!cid)return toast('اختار العميل الأول');openPayM2(cid,true);}
+let _depMode=false;
+function openPayM2(cid,dep){_cid=cid;_depMode=!!dep;$('pay-cid').value=cid;$('pay-amt').value='';$('pay-note').value=dep?'إيداع رصيد مقدم':'';const m=$('m-pay');m.querySelector('h3').textContent=dep?'إيداع رصيد للعميل':'تسجيل سداد';m.querySelector('.mf .btn.bgr').textContent=dep?'تسجيل الإيداع':'تسجيل السداد';openM('m-pay');}
 function doPayment(){
   const cid=$('pay-cid').value,amt=parseFloat($('pay-amt').value);
   if(!cid||!amt||amt<=0)return toast('أدخل بيانات صحيحة');
   const c=D.customers.find(x=>x.id===cid);
   const bal=Math.max(0,custBal(cid));
-  if(amt>bal+0.01&&!confirm('⚠️ المبلغ ('+fmt(amt)+' ج) أكبر من دين العميل ('+fmt(bal)+' ج). هل تريد تسجيل الزيادة رصيداً للعميل؟'))return;
+  if(!_depMode&&amt>bal+0.01&&!confirm('⚠️ المبلغ ('+fmt(amt)+' ج) أكبر من دين العميل ('+fmt(bal)+' ج). هل تريد تسجيل الزيادة رصيداً للعميل؟'))return;
   D.creditTx.push({id:genId(),cid,type:'payment',amount:amt,date:gv('pay-date')||today(),note:gv('pay-note')});
   save();renderCusts();renderDash();log('سداد من '+(c?c.name:'')+': '+fmt(amt)+' ج','var(--green)');
-  closeM();toast('تم تسجيل السداد');
+  closeM();toast(_depMode?'تم إضافة الرصيد للعميل':'تم تسجيل السداد');try{onPosCustChange();}catch(e){}
 }
 function openWAModal(){
   const c=D.customers.find(x=>x.id===_cid);if(!c)return;
@@ -2973,15 +2977,19 @@ function onPosCustChange(){
   const cid=gv('pos-cust');
   const lbl=$('pos-cust-bal');
   if(!lbl)return;
+  const _db=$('pos-cust-dep');if(_db)_db.style.display=cid?'':'none';
   if(!cid){lbl.textContent='';return;}
   const b=custBal(cid);
   const c=D.customers.find(x=>x.id===cid);
   // Update search input too
   const si=$('pos-cust-search');
   if(si&&c&&!si.value)si.value=c.name;
-  if(b>0){
+  if(b>0.009){
     lbl.textContent='رصيد: '+fmt(b)+' ج';
     lbl.style.color='var(--red)';
+  } else if(b<-0.009){
+    lbl.textContent='رصيد مقدم: '+fmt(-b)+' ج — البيع الآجل بيتخصم منه';
+    lbl.style.color='var(--green)';
   } else {
     lbl.textContent='✓ مسدد';
     lbl.style.color='var(--green)';
@@ -3019,7 +3027,7 @@ function completeSale(doPrint){
   if(discTotal>goodsSub+0.01)return toast('❌ الخصم أكبر من قيمة الأصناف');
   if(cart.exch){const e=exchError(cart.exch,sub-discTotal);if(e)return toast(e);}
   const _cu=D.customers.find(x=>x.id===custId);
-  if(cart.pay==='credit'&&_cu&&_cu.creditLimit>0&&custBal(custId)+total-(cart.depositPaid||0)>_cu.creditLimit)return toast('❌ تجاوز حد الدين ('+fmt(_cu.creditLimit)+' ج) للعميل '+_cu.name);
+  if(cart.pay==='credit'&&_cu&&_cu.creditLimit>0&&custBal(custId)+grand-(cart.depositPaid||0)>_cu.creditLimit)return toast('❌ تجاوز حد الدين ('+fmt(_cu.creditLimit)+' ج) للعميل '+_cu.name);
   {const need={};cart.items.forEach(x=>{if(!x.isService&&x.productId)need[x.productId]=(need[x.productId]||0)+x.qty*(x.factor||1);});
    const neg=Object.keys(need).map(id=>D.products.find(p=>p.id===id)).filter(p=>p&&p.qty-need[p.id]<0);
    if(neg.length&&!confirm('⚠️ الكمية المتاحة أقل من المطلوب في:\n'+neg.map(p=>'• '+p.name+' (المتاح '+p.qty+'، المطلوب '+need[p.id]+')').join('\n')+'\n\nإكمال البيع هيخلّي المخزون بالسالب. تكمل؟'))return;}
@@ -3027,7 +3035,7 @@ function completeSale(doPrint){
   const invNum=nextNo('inv','INV-',D.sales,'invNum',5);
   const mixPay = getMixedPayments();
   const sale={id:genId(),invNum,date:today(),items:[...cart.items],payType:mixPay?'mixed':cart.pay,
-    mixedPayments:(()=>{if(!mixPay||!(svc>0))return mixPay||null;const mp={...mixPay};let r=svc;['cash','vodafone','instapay'].forEach(k=>{const t=Math.min(mp[k]||0,r);mp[k]=(mp[k]||0)-t;r-=t;});mp.total=r2((mp.total||0)-svc);return mp;})(),mixedFull:mixPay||null,svc,
+    mixedPayments:(()=>{if(!mixPay||!(svc>0))return mixPay||null;const mp={...mixPay};let r=svc;['cash','vodafone','instapay'].forEach(k=>{const t=Math.min(mp[k]||0,r);mp[k]=(mp[k]||0)-t;r-=t;});mp.total=r2((mp.total||0)-svc);return mp;})(),mixedFull:mixPay||null,svc,fromBalance:(cart.pay==='credit'&&!!custId&&custBal(custId)<-0.009),
     custId:custId||null,depositPaid:cart.depositPaid||0,total,profit,discount:discTotal+CT.exVal,by:_currentRole==='manager'?'المدير':'الموظف',note:cart.note||'',ts:Date.now()};
   D.sales.push(sale);_lastSale=sale.id;
   cart.items.forEach(x=>{if(!x.isService){const p=D.products.find(pr=>pr.id===x.productId);if(p){const f=x.factor||1;p.qty-=x.qty*f;p.sold=(p.sold||0)+x.qty*f;}}});
@@ -3517,6 +3525,7 @@ function rcptHtml(s){
   const logoHtml=(!sh&&R.logo)?(D.shopLogo?`<img src="${D.shopLogo}" class="rct-logo" alt="">`:`<div class="rct-logo-ico">📚</div>`):'';
   const sub=s.items.reduce((a,x)=>a+x.total,0);
   let payTxt=(payIco[s.payType]||'')+' '+(pL[s.payType]||s.payType);
+  if(s.fromBalance)payTxt=' خصم من رصيد العميل';
   if(s.payType==='mixed'&&(s.mixedFull||s.mixedPayments)){const m=s.mixedFull||s.mixedPayments;payTxt=''+[m.cash&&'كاش '+fmt(m.cash),m.vodafone&&'فودافون '+fmt(m.vodafone),m.instapay&&'إنستا '+fmt(m.instapay)].filter(Boolean).join(' + ');}
   const otherDisc=Math.max(0,(s.discount||0)-(s.redeemVal||0));
   const wa=(!sh&&R.waOn&&R.wa)?`<div class="rct-wa">واتساب: ${esc(R.wa)}</div>`:'';
@@ -3548,7 +3557,7 @@ function rcptHtml(s){
       ${s.redeemVal>0?`<div class="rct-disc-row"><span>خصم</span><span>- ${fmt(s.redeemVal)} ج</span></div>`:''}
       ${s.depositPaid>0?`<div class="rct-disc-row"><span>عربون مدفوع</span><span>- ${fmt(s.depositPaid)} ج</span></div>`:''}
       <div class="rct-tot"><span>الإجمالي المستحق</span><span>${fmt(s.total+(s.svc||0))} جنيه</span></div>
-      ${s.payType==='credit'?`<div class="rct-balance"><span>⚠ الرصيد المتبقي على العميل</span><span>${fmt(Math.max(0,custBal(s.custId)))} ج</span></div>`:''}
+      ${s.payType==='credit'?(custBal(s.custId)<-0.009?`<div class="rct-balance"><span>✓ رصيدك المتبقي </span><span>${fmt(-custBal(s.custId))} ج</span></div>`:`<div class="rct-balance"><span>⚠ الرصيد المتبقي على العميل</span><span>${fmt(Math.max(0,custBal(s.custId)))} ج</span></div>`):''}
     </div>
     
     ${(!sh&&R.note&&s.note)?`<div class="rct-note"><span class="rct-note-lbl">ملاحظة:</span>${esc(s.note)}</div>`:''}
@@ -4232,7 +4241,7 @@ const _tbl=(h,rows)=>'<table style="width:100%;border-collapse:collapse;font-siz
 function custStatement(cid){
   const c=D.customers.find(x=>x.id===cid);if(!c)return;
   const ev=[];
-  D.sales.filter(s=>s.payType==='credit'&&s.custId===cid).forEach(s=>ev.push({ts:tsOf(s),d:s.date,t:'فاتورة '+s.invNum,dr:s.total-(s.depositPaid||0),cr:0}));
+  D.sales.filter(s=>s.payType==='credit'&&s.custId===cid).forEach(s=>ev.push({ts:tsOf(s),d:s.date,t:'فاتورة '+s.invNum,dr:s.total+(s.svc||0)-(s.depositPaid||0),cr:0}));
   D.creditTx.filter(x=>x.cid===cid).forEach(x=>{const a=Math.abs(x.amount);ev.push({ts:tsOf(x),d:x.date,t:x.type==='payment'?'سداد'+(x.note?' — '+x.note:''):(x.note||'خصم'),dr:0,cr:a});});
   ev.sort((a,b)=>a.ts-b.ts);let bal=0;
   const rows=ev.map(e=>{bal+=e.dr-e.cr;return[e.d,esc(e.t),e.dr?fmt(e.dr):'',e.cr?fmt(e.cr):'',fmt(bal)];});
@@ -4935,7 +4944,7 @@ function sendShiftWA(sh){
 function creditDays(){return D.creditDays>0?D.creditDays:30;}
 function overdueOf(cid){
   const days=creditDays(),now=Date.now();
-  const inv=D.sales.filter(s=>s.payType==='credit'&&s.custId===cid).map(s=>({ts:tsOf(s),rem:s.total-(s.depositPaid||0)})).sort((a,b)=>a.ts-b.ts);
+  const inv=D.sales.filter(s=>s.payType==='credit'&&s.custId===cid).map(s=>({ts:tsOf(s),rem:s.total+(s.svc||0)-(s.depositPaid||0)})).sort((a,b)=>a.ts-b.ts);
   let paid=D.creditTx.filter(t=>t.cid===cid).reduce((a,t)=>a+Math.abs(t.amount),0);
   inv.forEach(x=>{const u=Math.min(Math.max(0,x.rem),paid);x.rem-=u;paid-=u;});
   const late=inv.filter(x=>x.rem>0.009&&(now-x.ts)/864e5>days);
@@ -5104,6 +5113,7 @@ function showReorderList(){
 ══════════════════════════════════════════════════ */
 load();fixD();migratePw();save();
 document.documentElement.setAttribute('data-theme', D.theme||'');
+try{applyBranding();}catch(_){}
 
 // Show login on load
 (function(){
