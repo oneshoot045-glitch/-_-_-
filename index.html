@@ -2759,6 +2759,7 @@ function delProd(id){
   trashPush('product',p,'منتج: '+p.name);D.products=D.products.filter(x=>x.id!==id);save();renderProds();renderPos();toast('تم الحذف (يمكن استرجاعه من سلة المحذوفات)');
 }
 function renderProds(){
+  syncCatFilters();
   const q=(gv('pf-s')||'').toLowerCase(),fc=gv('pf-c'),fs=gv('pf-st');
   const list=D.products.filter(p=>{
     const m=p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)||(p.boxCode||'').toLowerCase().includes(q)||(p.codes||[]).some(c=>String(c).toLowerCase().includes(q));
@@ -2995,7 +2996,15 @@ function debouncedRenderPos(){
   clearTimeout(_posTimer);
   _posTimer=setTimeout(renderPos,200);
 }
+function syncCatFilters(){
+  const cats=getCats();
+  ['pos-c','pf-c'].forEach(id=>{const s=$(id);if(!s)return;const cur=s.value,key=JSON.stringify(cats);
+    if(s.dataset.cats===key)return;s.dataset.cats=key;
+    s.innerHTML='<option value="">كل الفئات</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+    s.value=cats.includes(cur)?cur:'';});
+}
 function renderPos(){
+  syncCatFilters();
   const q=(gv('pos-s')||'').toLowerCase(),fc=gv('pos-c');
   // Update date label
   const dl=$('pos-date-lbl');if(dl){const d=new Date();dl.textContent=d.getDate()+' '+MAR[d.getMonth()]+' '+d.getFullYear();}
@@ -3589,7 +3598,7 @@ function renderReports(){setTimeout(repProfit,0);initMonthlyReportModal();initAn
   $('rep-chart-lbl').innerHTML=m6.map(m=>`<span style="font-size:.58rem;color:var(--text2);flex:1;text-align:center">${m.l}</span>`).join('');
   const cats=[...new Set(D.expenses.map(e=>e.cat))];const totE=tE||1;
   $('rep-expcat').innerHTML=cats.length?cats.map(cat=>{const v=D.expenses.filter(e=>e.cat===cat).reduce((s,e)=>s+e.amount,0);const p=Math.round(v/totE*100);return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:.73rem;margin-bottom:2px"><span>${esc(cat)}</span><span style="color:var(--gold2);font-weight:700">${fmt(v)} ج (${esc(p)}%)</span></div><div class="pb2"><div class="pf2" style="width:${esc(p)}%;background:var(--gold)"></div></div></div>`;}).join(''):'<div style="color:var(--text2);font-size:.77rem">لا توجد مصروفات</div>';
-  const topPs=[...D.products].map(p=>{const si=D.sales.flatMap(s=>s.items.filter(i=>i.productId===p.id));const qty=si.reduce((s,i)=>s+i.qty,0);const rv=si.reduce((s,i)=>s+i.total,0);const pft=si.reduce((s,i)=>s+(i.total-i.buyPrice*i.qty),0);return{p,qty,rv,pft};}).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty).slice(0,10);
+  const _RI=retItems(()=>true);const topPs=[...D.products].map(p=>{const si=D.sales.flatMap(s=>s.items.filter(i=>i.productId===p.id));const qty=si.reduce((s,i)=>s+i.qty,0);const rv=si.reduce((s,i)=>s+i.total,0);const pft=si.reduce((s,i)=>s+(i.total-i.buyPrice*i.qty),0);const back=_RI.filter(x=>x.pid===p.id);return{p,qty:qty-back.reduce((s,x)=>s+x.qty,0),rv:rv-back.reduce((s,x)=>s+x.rev,0),pft:pft-back.reduce((s,x)=>s+x.rev-x.cost,0)};}).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty).slice(0,10);
   $('rep-top').innerHTML=topPs.length?topPs.map(({p,qty,rv,pft},i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.name)}</strong></td><td style="color:var(--gold2)">${qty} ${esc(p.unit)}</td><td style="color:var(--green)">${fmt(rv)} ج</td><td style="color:var(--gold2)">${fmt(pft)} ج</td></tr>`).join(''):'<tr><td colspan="5" class="empty-s">لا توجد مبيعات</td></tr>';
 }
 
@@ -4482,7 +4491,7 @@ function doClearAll(){
 
 /* ══════════ ADDED FEATURES ══════════ */
 let _doc={title:'',text:'',phone:''};
-function showDoc(title,html,text,phone){_doc={title,text:text||'',phone:phone||''};closeM();$('doc-title').textContent=title;$('doc-body').innerHTML='<div style="padding:12px;direction:rtl">'+html+(arguments[4]?'':SIGN)+'</div>';openM('m-doc');}
+function showDoc(title,html,text,phone){_doc={title,text:text||'',phone:phone||''};closeM();document.querySelectorAll('#m-doc .mf .bgr,#m-doc .mf .bpu').forEach(b=>b.style.display='');$('doc-title').textContent=title;$('doc-body').innerHTML='<div style="padding:12px;direction:rtl">'+html+(arguments[4]?'':SIGN)+'</div>';openM('m-doc');}
 function printDoc(){if(_doc.printFn)return _doc.printFn();const pa=$('print-area');pa.innerHTML='<div style="padding:10mm;direction:rtl;color:#111;font-family:Cairo,sans-serif">'+$('doc-body').innerHTML+'</div>';
   const st=document.createElement('style');st.id='pg-style';st.textContent='@page{size:A4;margin:8mm}';document.head.appendChild(st);
   setTimeout(()=>{window.print();setTimeout(()=>{pa.innerHTML='';st.remove();},600);},300);}
@@ -5251,7 +5260,7 @@ let LB={pids:null};
 const lbPref=()=>{try{return JSON.parse(localStorage.getItem('tabsera_lbl')||'{}');}catch(e){return{};}};
 const lbOk=c=>/^[\x20-\x7E]+$/.test(String(c));
 const lbBar=s=>s[0]?Math.max(24,Math.round((s[1]-13)*3.78)):34;
-function lbProducts(){const c=($('lb-cat')||{}).value||'',all=LB.pids?D.products.filter(p=>LB.pids.includes(p.id)):D.products;
+function lbProducts(){const c=($('lb-cat')||{}).value||'',one=($('lb-prod')||{}).value||'',base=LB.pids?D.products.filter(p=>LB.pids.includes(p.id)):D.products,all=one?base.filter(p=>p.id===one):base;
   if($('lb-box')&&$('lb-box').checked)return all.filter(p=>p.boxCode&&p.boxFactor>0&&(!c||p.category===c)).map(p=>({...p,name:p.name+' — '+(p.altUnit||'علبة'),code:p.boxCode,sellPrice:p.boxPrice||p.sellPrice*p.boxFactor,qty:Math.floor((p.qty||0)/p.boxFactor)}));
   return all.filter(p=>p.code&&(!c||p.category===c));}
 function genCodes(){let n=Math.max(200000,...D.products.map(p=>parseInt(p.code)||0)),c=0;D.products.forEach(p=>{if(!p.code){p.code=String(++n);c++;}});save();toast('تم توليد '+c+' كود');openLabels(LB.pids);}
@@ -5278,17 +5287,29 @@ function lbPreview(){
 function openLabels(pids){
   LB.pids=Array.isArray(pids)?pids:null;const pf=lbPref(),base=LB.pids?D.products.filter(p=>LB.pids.includes(p.id)):D.products;
   const cats=[...new Set(base.map(p=>p.category).filter(Boolean))],nocode=base.filter(p=>!p.code).length;
-  const opt=Object.keys(LBL_SIZES).map(k=>'<option value="'+k+'"'+((pf.size||'50x30')===k?' selected':'')+'>'+LBL_SIZES[k][2]+'</option>').join('');
-  showDoc('طباعة الباركود','<div style="display:flex;flex-direction:column;gap:10px;max-width:440px"><div style="font-size:12px;color:#555">باركود عادي (Code 128) يقراه أي قارئ باركود. اختار مقاس الملصق المطابق للرول في ماكينة الطباعة.</div>'
-   +'<label>مقاس الملصق<br><select id="lb-size" onchange="lbPreview()" style="width:100%">'+opt+'</select></label>'
-   +'<label>دقة الطابعة (مكتوبة على الماكينة أو في مواصفاتها)<br><select id="lb-dpi" onchange="lbPreview()" style="width:100%">'+[[203,'203 dpi — الأشهر في ماكينات الملصقات'],[300,'300 dpi'],[600,'600 dpi — طابعة ليزر عادية']].map(x=>'<option value="'+x[0]+'"'+((pf.dpi||203)==x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'
-   +(cats.length?'<label>الفئة<br><select id="lb-cat" onchange="lbPreview()" style="width:100%"><option value="">كل الأصناف</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></label>':'<input type="hidden" id="lb-cat" value="">')
-   +'<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label>عدد النسخ <input type="number" id="lb-n" value="1" min="1" max="99" style="width:70px"></label><label><input type="checkbox" id="lb-stock"> عدد الملصقات = الكمية في المخزون</label></div>'
-   +'<div style="display:flex;gap:14px"><label><input type="checkbox" id="lb-name" checked onchange="lbPreview()"> الاسم</label><label><input type="checkbox" id="lb-price" checked onchange="lbPreview()"> السعر</label></div>'
-   +(base.some(p=>p.boxCode)?'<label><input type="checkbox" id="lb-box" onchange="lbPreview()"> ملصقات العلبة (للأصناف اللي ليها باركود علبة)</label>':'')
-   +(nocode?'<div style="padding:8px;border:1px dashed #999;border-radius:6px">'+nocode+' صنف بدون كود. <button class="btn bgh" onclick="genCodes()">توليد أكواد تلقائياً</button></div>':'')
+  const o=(v,t,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
+  const row=(t,c)=>'<label style="display:block;font-weight:700">'+t+'<br>'+c+'</label>';
+  const full='style="width:100%;padding:6px"';
+  showDoc('طباعة الباركود','<div style="display:flex;flex-direction:column;gap:10px;max-width:440px">'
+   +(nocode?'<div style="padding:8px;border:1px dashed #999;border-radius:6px">'+nocode+' صنف بدون كود. <button class="btn bgh" onclick="genCodes()">اعمل لهم أكواد</button></div>':'')
+   +row('تطبع إيه؟','<select id="lb-prod" onchange="lbPreview()" '+full+'>'+o('','كل الأصناف ('+base.length+')')+base.filter(p=>p.code).map(p=>o(p.id,p.name)).join('')+'</select>')
+   +row('كام ملصق؟','<input type="number" id="lb-n" value="1" min="1" max="99" style="width:80px;padding:6px"> لكل صنف &nbsp; <label><input type="checkbox" id="lb-stock"> على قد الكمية في المخزون</label>')
+   +row('مقاس الملصق (العرض × الارتفاع)','<select id="lb-size" onchange="lbPreview()" '+full+'>'+Object.keys(LBL_SIZES).map(k=>o(k,LBL_SIZES[k][2],(pf.size||'50x30')===k)).join('')+'</select>')
+   +row('لو الملصق بيطلع بالطول','<select id="lb-rot" '+full+'>'+o('0','عادي (بالعرض)',!pf.rot)+o('1','لف 90 درجة',!!pf.rot)+'</select>')
    +'<div id="lb-info" style="font-size:12px"></div><div id="lb-prev" style="background:#eee;padding:10px;border-radius:6px;min-height:60px;text-align:center"></div>'
-   +'<div style="display:flex;gap:8px"><button class="btn bp" onclick="printLabels()">طباعة</button><button class="btn bgh" onclick="printLabels(1)">ملصق تجريبي</button></div></div>','','',true);
+   +'<div style="display:flex;gap:8px"><button class="btn bgh" style="flex:1;color:#111;border:1px solid #999" onclick="printLabels(1)">جرب ملصق واحد الأول</button></div>'
+   +'<div style="font-size:11px;color:#555">في نافذة الطباعة: اختار ماكينة الملصقات، ومقاس الورق نفس مقاس الملصق، والهوامش «بدون»، والحجم 100%.</div>'
+   +'<details><summary style="cursor:pointer">خيارات إضافية</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">'
+   +row('دقة الطابعة','<select id="lb-dpi" onchange="lbPreview()" '+full+'>'+[[203,'203 dpi — ماكينات الملصقات'],[300,'300 dpi'],[600,'600 dpi — ليزر']].map(x=>o(x[0],x[1],(pf.dpi||203)==x[0])).join('')+'</select>')
+   +(cats.length?row('فئة معينة','<select id="lb-cat" onchange="lbPreview()" '+full+'>'+o('','كل الفئات')+cats.map(c=>o(c,c)).join('')+'</select>'):'<input type="hidden" id="lb-cat" value="">')
+   +'<div><label><input type="checkbox" id="lb-name"'+(pf.nm===false?'':' checked')+' onchange="lbPreview()"> الاسم</label> &nbsp; <label><input type="checkbox" id="lb-price"'+(pf.pr===false?'':' checked')+' onchange="lbPreview()"> السعر</label></div>'
+   +(base.some(p=>p.boxCode)?'<label><input type="checkbox" id="lb-box" onchange="lbPreview()"> ملصقات العلبة</label>':'')
+   +'</div></details></div>','','',true);
+  /* زر الطباعة اللي تحت النافذة يطبع الملصقات نفسها، مش صورة الشاشة */
+  _doc.printFn=()=>printLabels();
+  document.querySelectorAll('#m-doc .mf .bgr,#m-doc .mf .bpu').forEach(b=>b.style.display='none');
+  document.querySelectorAll('#doc-body input[type=checkbox]').forEach(x=>x.style.cssText='width:auto;margin:0 0 0 6px;vertical-align:middle');
+  if(LB.pids&&LB.pids.length===1&&base[0]&&base[0].code)$('lb-prod').value=base[0].id;
   lbPreview();}
 function printLabels(test){
   if(typeof JsBarcode==='undefined')return toast('مكتبة الباركود غير متاحة');
@@ -5300,12 +5321,13 @@ function printLabels(test){
   if(test)list=ps.slice(0,1);else ps.forEach(p=>{const c=byStock?Math.max(0,Math.floor(p.qty)):n;for(let i=0;i<c;i++)list.push(p);});
   if(!list.length)return toast('لا توجد ملصقات للطباعة');
   if(list.length>500&&!confirm('هتطبع '+list.length+' ملصق. تكمل؟'))return;
-  localStorage.setItem('tabsera_lbl',JSON.stringify({size:sz,dpi:+gv('lb-dpi')||203}));
+  const rot=gv('lb-rot')==='1'&&!!s[0];
+  try{localStorage.setItem('tabsera_lbl',JSON.stringify({size:sz,dpi:+gv('lb-dpi')||203,rot:gv('lb-rot')==='1',nm,pr}));}catch(e){}
   const pa=$('print-area'),a4=!s[0];
-  pa.innerHTML='<i class="sign-by" style="display:none"></i>'+(a4?'<div class="lbl-sheet">':'')+list.map(p=>lbLabel(p,sz,nm,pr)).join('')+(a4?'</div>':'');
+  pa.innerHTML='<i class="sign-by" style="display:none"></i>'+(a4?'<div class="lbl-sheet">':'')+list.map(p=>rot?'<div class="lbl-pg">'+lbLabel(p,sz,nm,pr)+'</div>':lbLabel(p,sz,nm,pr)).join('')+(a4?'</div>':'');
   const dpi=+gv('lb-dpi')||203;lbDraw(pa,s,dpi);const tight=pa.querySelectorAll('.lbl-bc[data-fit="0"]').length;if(tight)toast('⚠️ '+tight+' ملصق الكود فيه طويل على المقاس ده — الأفضل مقاس أكبر لو القارئ مش بيقراه');
   const st=document.createElement('style');st.id='lbl-page';
-  st.textContent=a4?'@page{size:A4;margin:6mm}.lbl-sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}.lbl-sheet .lbl{height:27mm;border:1px dashed #bbb}':'@page{size:'+s[0]+'mm '+s[1]+'mm;margin:0}.lbl{page-break-after:always;break-after:page}.lbl:last-child{page-break-after:auto;break-after:auto}';
+  st.textContent=rot?'@page{size:'+s[1]+'mm '+s[0]+'mm;margin:0}.lbl-pg{width:'+s[1]+'mm;height:'+s[0]+'mm;position:relative;overflow:hidden;break-after:page;page-break-after:always}.lbl-pg:last-child{break-after:auto;page-break-after:auto}.lbl-pg>.lbl{position:absolute;top:0;left:0;margin:0;transform-origin:0 0;transform:translateX('+s[1]+'mm) rotate(90deg)}':a4?'@page{size:A4;margin:6mm}.lbl-sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}.lbl-sheet .lbl{height:27mm;border:1px dashed #bbb}':'@page{size:'+s[0]+'mm '+s[1]+'mm;margin:0}.lbl{page-break-after:always;break-after:page}.lbl:last-child{page-break-after:auto;break-after:auto}';
   document.head.appendChild(st);
   setTimeout(()=>{window.print();setTimeout(()=>{pa.innerHTML='';st.remove();},600);},300);}
 /* قارئ الباركود: يشتغل حتى لو مفيش خانة بحث مفتوحة في شاشة البيع */
@@ -5346,6 +5368,11 @@ async function shareBackup(){
 }
 function saveMore(){D.ownerPhone=gv('set-owner').trim();D.creditDays=Math.max(1,parseInt(gv('set-credit'))||30);save();toast('✅ تم الحفظ');}
 
+/* أصناف المرتجعات بالقيمة والتكلفة، علشان تتطرح من تقارير الأصناف */
+function retItems(pred){const out=[];(D.returns||[]).filter(r=>pred(r.date||'')).forEach(r=>{const sl=D.sales.find(x=>x.id===r.saleId);(r.items||[]).forEach(it=>{
+  const ln=sl&&sl.items.find(i=>it.lineId?i.id===it.lineId:i.productId===it.productId),p=D.products.find(x=>x.id===it.productId);
+  out.push({pid:it.productId,qty:it.qty||0,rev:it.value||0,cost:r.damaged?0:(it.qty||0)*(ln?(ln.buyPrice||0):(p?(p.buyPrice||0):0))});});});return out;}
+
 /* ══════════ profit report + reorder list ══════════ */
 function setRepPer(p){const b=$('rep-profit');if(b){b.dataset.per=p;repProfit();}}
 function repProfit(){
@@ -5358,7 +5385,8 @@ function repProfit(){
     if(x.isService)return;const k=x.productId||x.name,p=D.products.find(q=>q.id===x.productId);
     const a=A[k]||(A[k]={name:(p&&p.name)||x.name||'-',cat:(p?catOf(p):'')||'-',qty:0,rev:0,cost:0});
     a.qty+=x.qty;a.rev+=x.total||0;a.cost+=(x.buyPrice||0)*x.qty;if(x.productId)sold.add(x.productId);}));
-  const rows=Object.values(A).map(a=>({...a,pr:a.rev-a.cost})).sort((a,b)=>b.pr-a.pr);
+  retItems(d=>!from||d>=from).forEach(x=>{const a=A[x.pid];if(a){a.qty-=x.qty;a.rev-=x.rev;a.cost-=x.cost;}});
+  const rows=Object.values(A).filter(a=>a.qty>0||a.rev!==0).map(a=>({...a,pr:a.rev-a.cost})).sort((a,b)=>b.pr-a.pr);
   const mg=a=>a.rev>0?Math.round(a.pr/a.rev*100)+'%':'-';
   const C={};rows.forEach(a=>{const c=C[a.cat]||(C[a.cat]={cat:a.cat,rev:0,pr:0});c.rev+=a.rev;c.pr+=a.pr;});
   const cats=Object.values(C).sort((a,b)=>b.pr-a.pr).slice(0,8);
